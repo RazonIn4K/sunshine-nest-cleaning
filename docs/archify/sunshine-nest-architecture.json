@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Sunshine Nest Cleaning",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      840
+    ],
+    "views": [
+      {
+        "id": "quote-path",
+        "label": "Quote form path",
+        "focus": [
+          "visitor",
+          "netlify",
+          "index-html",
+          "netlify-forms"
+        ],
+        "note": "Visitor HTTPS to Netlify, index.html, then POST quote to Netlify Forms."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "visitor",
+      "type": "frontend",
+      "label": "Visitor",
+      "sublabel": "Browser EN/ES",
+      "pos": [
+        40,
+        360
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "netlify",
+      "type": "cloud",
+      "label": "Netlify",
+      "sublabel": "sunshine-nest-cleaning.netlify.app",
+      "brand": "netlify",
+      "pos": [
+        260,
+        352
+      ],
+      "size": [
+        250,
+        80
+      ]
+    },
+    {
+      "id": "index-html",
+      "type": "frontend",
+      "label": "index.html",
+      "sublabel": "bilingual landing",
+      "pos": [
+        590,
+        352
+      ],
+      "size": [
+        190,
+        80
+      ]
+    },
+    {
+      "id": "netlify-forms",
+      "type": "backend",
+      "label": "Netlify Forms",
+      "sublabel": "form name quote",
+      "pos": [
+        870,
+        356
+      ],
+      "size": [
+        190,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Public Internet",
+      "wraps": [
+        "visitor"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Netlify Edge",
+      "wraps": [
+        "netlify",
+        "index-html",
+        "netlify-forms"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "visitor-netlify",
+      "from": "visitor",
+      "to": "netlify",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "netlify-index",
+      "from": "netlify",
+      "to": "index-html",
+      "label": "serves /",
+      "variant": "emphasis"
+    },
+    {
+      "id": "index-forms",
+      "from": "index-html",
+      "to": "netlify-forms",
+      "label": "POST quote",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Static site",
+      "items": [
+        "Pure HTML/CSS/JS on Netlify from public/; no build step or API routes",
+        "Live at sunshine-nest-cleaning.netlify.app; sunshinenestcleaning.com DNS is pending"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Quote form",
+      "items": [
+        "Form name quote POSTs via data-netlify=true then redirects to /thank-you.html",
+        "Fields: name, phone, email, city, service, home_size, dates, language, notes, bot-field"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Headers",
+      "items": [
+        "netlify.toml sets X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy",
+        "No cookies, no analytics, no authentication"
+      ]
+    }
+  ]
+}
