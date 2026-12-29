@@ -5,7 +5,8 @@
   --aqua-soft: #dff8f5;
   --navy: #16324f;
   --ink: #263238;
-  --muted: #64748b;
+  --muted: #4d6177;
+  --teal-ink: #086f65;
   --cream: #fffaf0;
   --white: #ffffff;
   --line: rgba(22, 50, 79, 0.12);
@@ -70,22 +71,23 @@ img {
   top: 0;
   z-index: 20;
   backdrop-filter: blur(18px);
-  background: rgba(255, 250, 240, 0.78);
+  background: rgba(255, 250, 240, 0.94);
   border-bottom: 1px solid var(--line);
 }
 
 .nav {
-  height: 78px;
-  display: flex;
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+  gap: 0.9rem;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
+  min-width: 0;
   text-decoration: none;
   font-weight: 800;
   color: var(--navy);
@@ -93,20 +95,39 @@ img {
 }
 
 .brand img {
+  flex-shrink: 0;
   filter: drop-shadow(0 8px 14px rgba(22, 50, 79, 0.12));
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
 }
 
 .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   text-decoration: none;
   color: var(--navy);
   font-weight: 700;
   font-size: 0.94rem;
+}
+
+.nav-links a[href="#quote"] {
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: var(--sun);
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .lang-toggle {
@@ -114,7 +135,8 @@ img {
   background: var(--white);
   color: var(--navy);
   border-radius: 999px;
-  padding: 0.65rem 0.95rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 20px rgba(22, 50, 79, 0.06);
@@ -156,13 +178,13 @@ img {
 }
 
 .hero {
-  padding: 72px 0 64px;
+  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(2.5rem, 5vw, 4rem);
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 0.83fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
   align-items: center;
 }
 
@@ -180,28 +202,33 @@ img {
 }
 
 .hero h1 {
-  margin: 1rem 0 1rem;
+  margin: 0.75rem 0 1rem;
   color: var(--navy);
-  font-size: clamp(2.65rem, 7vw, 5.6rem);
-  line-height: 0.92;
-  letter-spacing: -0.07em;
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
-.hero h1 span {
-  color: #0f8a7e;
+.hero h1 > span > span {
+  color: var(--teal-ink);
 }
 
 .hero-copy {
   max-width: 650px;
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
   color: #475569;
+}
+
+.phone-number {
+  white-space: nowrap;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
-  margin: 1.8rem 0;
+  gap: 0.65rem;
+  margin: 1.35rem 0 1rem;
 }
 
 .trust-list {
@@ -209,7 +236,7 @@ img {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.8rem;
   padding: 0;
-  margin: 1.8rem 0 0;
+  margin: 1.15rem 0 0;
   list-style: none;
 }
 
@@ -224,9 +251,14 @@ img {
 
 .hero-card {
   position: relative;
-  min-height: 510px;
-  border-radius: 36px;
-  padding: 1.3rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.85rem;
+  min-width: 0;
+  min-height: 420px;
+  border-radius: 30px;
+  padding: 1.25rem;
   background:
     linear-gradient(150deg, rgba(255, 255, 255, 0.94), rgba(223, 248, 245, 0.92)),
     var(--white);
@@ -248,14 +280,15 @@ img {
 }
 
 .cleaning-illustration {
-  position: absolute;
-  inset: 1.3rem;
+  position: relative;
   display: grid;
   place-items: center;
+  min-height: 310px;
+  padding-top: 4.6rem;
 }
 
 .house-shape {
-  width: min(76%, 350px);
+  width: min(62%, 230px);
   aspect-ratio: 1 / 0.9;
   background: var(--white);
   border: 4px solid var(--navy);
@@ -281,9 +314,9 @@ img {
 
 .door {
   position: absolute;
-  width: 76px;
-  height: 112px;
-  left: calc(50% - 38px);
+  width: 24%;
+  height: 36%;
+  left: 38%;
   bottom: -4px;
   background: var(--aqua);
   border: 4px solid var(--navy);
@@ -292,11 +325,11 @@ img {
 
 .window {
   position: absolute;
-  width: 70px;
-  height: 70px;
-  left: 46px;
-  top: 78px;
-  border-radius: 20px;
+  width: 22%;
+  aspect-ratio: 1;
+  left: 14%;
+  top: 28%;
+  border-radius: 24%;
   background: var(--sun);
   border: 4px solid var(--navy);
 }
@@ -313,17 +346,14 @@ img {
 .sparkle.three { right: 24%; top: 26%; color: var(--sun-deep); }
 
 .floating-card {
-  position: absolute;
-  left: 1.3rem;
-  bottom: 1.3rem;
-  right: 1.3rem;
-  background: rgba(255, 255, 255, 0.9);
+  position: relative;
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 1rem;
   display: grid;
   gap: 0.3rem;
-  box-shadow: 0 20px 40px rgba(22, 50, 79, 0.12);
+  box-shadow: 0 12px 26px rgba(22, 50, 79, 0.09);
 }
 
 .floating-card strong {
@@ -389,6 +419,58 @@ img {
 .card h3 {
   color: var(--navy);
   margin: 1rem 0 0.5rem;
+  line-height: 1.3;
+}
+
+/* More compact service cards with an inviting, single next step. */
+#services .card {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1.35rem;
+  border-radius: 20px;
+}
+
+#services .card h3,
+#services .card p {
+  margin: 0;
+}
+
+#services .card-icon {
+  margin-bottom: 0.35rem;
+  background: var(--aqua-soft);
+}
+
+#services .card:nth-child(3n + 2) .card-icon {
+  background: #fff0c3;
+}
+
+.service-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* The five existing audience cards form a balanced 3 + 2 row on desktop,
+   or a 2 + 2 + 1 row on tablet, with no unused grid slot. */
+@media (min-width: 901px) {
+  #perfect-for .card-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  #perfect-for .card {
+    grid-column: span 2;
+  }
+
+  #perfect-for .card:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 621px) and (max-width: 900px) {
+  #perfect-for .card:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .steps {
@@ -425,7 +507,7 @@ img {
 
 .form-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(320px, 1.15fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: 2rem;
   align-items: start;
 }
@@ -452,6 +534,7 @@ img {
   color: var(--white);
   text-decoration: none;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .quote-form {
@@ -470,6 +553,7 @@ img {
 
 .field {
   display: grid;
+  min-width: 0;
   gap: 0.45rem;
 }
 
@@ -581,29 +665,34 @@ textarea {
   }
 
   .nav {
-    height: auto;
-    padding: 1rem 0;
-    align-items: flex-start;
+    min-height: 0;
+    padding: 0.5rem 0;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 0.25rem 0.6rem;
   }
 
   .nav-links {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 0.15rem 0.45rem;
   }
 
   .hero-grid,
   .form-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .card-grid,
-  .steps,
-  .trust-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-card {
-    min-height: 420px;
+    min-height: 0;
+  }
+
+  .card-grid,
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trust-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -612,25 +701,137 @@ textarea {
     scroll-padding-top: calc(var(--sticky-header-height, 200px) + 1rem);
   }
 
-  .nav {
-    flex-direction: column;
+  .announcement {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.82rem;
   }
 
+  .brand {
+    font-size: 0.92rem;
+    line-height: 1.25;
+    gap: 0.45rem;
+  }
+
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lang-toggle {
+    font-size: 0.84rem;
+  }
+
+  .nav-links a {
+    font-size: 0.82rem;
+  }
+
+  .nav-links a[href="#quote"] {
+    padding-inline: 0.65rem;
+  }
+
+  .hero {
+    padding: 1.85rem 0 2.5rem;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .hero-actions .button {
+    width: 100%;
+    text-align: center;
+    padding: 0.65rem 0.65rem;
+    line-height: 1.35;
+  }
+
+  .hero-actions .button.sun {
+    grid-column: 1 / -1;
+  }
+
+  .hero-card {
+    padding: 1rem;
+  }
+
+  .cleaning-illustration {
+    min-height: 245px;
+    padding-top: 3.6rem;
+  }
+
+  .house-shape {
+    width: min(59%, 180px);
+  }
+
+  .hero-copy,
+  .section p {
+    overflow-wrap: anywhere;
+  }
+
+  .trust-list,
+  .card-grid,
+  .steps,
+  .form-grid,
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trust-list {
+    gap: 0.45rem;
+  }
+
+  .trust-list li {
+    padding: 0.55rem 0.8rem;
+  }
+
+  .section {
+    padding-block: 2.75rem;
+  }
+
+  #services .card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0.35rem 0.8rem;
+    padding: 1rem;
+  }
+
+  #services .card-icon {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    margin-bottom: 0;
+  }
+
+  #services .card h3,
+  #services .card p {
+    grid-column: 2;
+  }
+
+  .quote-form .button,
+  .service-actions .button {
+    width: 100%;
+  }
+
+  .contact-card,
+  .quote-form {
+    min-width: 0;
+    padding: 1.15rem;
+  }
+
+  .footer-links a {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 359px) {
   .nav-links {
     justify-content: flex-start;
+    column-gap: 0.5rem;
   }
 
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-actions .button,
-  .quote-form .button {
-    width: 100%;
+  .hero-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
