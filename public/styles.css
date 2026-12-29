@@ -19,6 +19,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--sticky-header-height, 78px) + 1rem);
 }
 
 body {
@@ -561,6 +562,12 @@ textarea {
   line-height: 1;
 }
 
+.thank-you-actions .button {
+  flex-wrap: wrap;
+  column-gap: 0.25em;
+  text-align: center;
+}
+
 .thank-you-actions {
   display: flex;
   flex-wrap: wrap;
@@ -569,6 +576,10 @@ textarea {
 }
 
 @media (max-width: 900px) {
+  html {
+    scroll-padding-top: calc(var(--sticky-header-height, 156px) + 1rem);
+  }
+
   .nav {
     height: auto;
     padding: 1rem 0;
@@ -597,6 +608,10 @@ textarea {
 }
 
 @media (max-width: 620px) {
+  html {
+    scroll-padding-top: calc(var(--sticky-header-height, 200px) + 1rem);
+  }
+
   .nav {
     flex-direction: column;
   }

@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import test from 'node:test';
+
+const source = readFileSync(new URL('../public/script.js', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const thanks = readFileSync(new URL('../public/thank-you.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+
+function fakeElement(value = '') {
+  return {
+    value, attributes: {}, events: new Map(),
+    setAttribute(name, value) { this.attributes[name] = value; },
+    addEventListener(type, callback) { this.events.set(type, callback); },
+    fire(type) { this.events.get(type)?.({ currentTarget: this }); },
+    classList: { contains: () => false }
+  };
+}
+
+// Exercise the actual site script against a minimal DOM. The timezone regression
+// uses a fixed late-evening Chicago date whose UTC calendar day is already tomorrow.
+function loadSite({ initialLanguage, blockedStorage = false } = {}) {
+  const body = { dataset: { lang: 'en' } };
+  const toggle = fakeElement();
+  const language = fakeElement('English');
+  const preferredDate = fakeElement();
+  const header = { offsetHeight: 126 };
+  const styles = {};
+  const doc = {
+    body,
+    documentElement: { lang: 'en', style: { setProperty(name, value) { styles[name] = value; } } },
+    querySelector(selector) { return selector === '[data-language-toggle]' ? toggle : selector === '.site-header' ? header : null; },
+    querySelectorAll: () => [],
+    getElementById(id) { return { language, 'preferred-date': preferredDate }[id] ?? null; },
+  };
+  const values = new Map();
+  if (initialLanguage) values.set('sunshineNestLanguage', initialLanguage);
+  const storage = {
+    getItem(key) { if (blockedStorage) throw new Error('storage blocked'); return values.get(key) ?? null; },
+    setItem(key, value) { if (blockedStorage) throw new Error('storage blocked'); values.set(key, value); }
+  };
+  class FixedDate extends Date {
+    constructor(...args) {
+      super(...(args.length ? args : ['2026-12-29T03:00:00Z']));
+    }
+    getFullYear() { return 2026; }
+    getMonth() { return 11; }
+    getDate() { return 28; }
+  }
+  let observerCallback;
+  class FakeResizeObserver {
+    constructor(callback) { observerCallback = callback; }
+    observe() {}
+  }
+  runInNewContext(source, {
+    document: doc, window: { addEventListener() {} },
+    localStorage: storage, Date: FixedDate, ResizeObserver: FakeResizeObserver,
+  });
+  return { body, doc, toggle, language, preferredDate, styles, values, header,
+    resizeHeader(height) { header.offsetHeight = height; observerCallback?.(); }
+  };
+}
+
+test('all contact surfaces offer a real call link and a separate text link', () => {
+  for (const snippet of [home.match(/<div class="announcement">[\s\S]*?<\/div>/)?.[0],
+    home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0],
+    home.match(/<div class="contact-list">[\s\S]*?<\/div>/)?.[0],
+    home.match(/<div class="footer-links">[\s\S]*?<\/div>/)?.[0],
+    thanks.match(/<div class="thank-you-actions">[\s\S]*?<\/div>/)?.[0]]) {
+    assert.ok(snippet);
+    assert.match(snippet, /href="tel:\+18159811787"/);
+    assert.match(snippet, /href="sms:\+18159811787"/);
+  }
+});
+test('selecting Spanish updates the form default, button and page language', () => {
+  const s = loadSite();
+  s.toggle.fire('click');
+  assert.equal(s.body.dataset.lang, 'es');
+  assert.equal(s.doc.documentElement.lang, 'es');
+  assert.equal(s.toggle.attributes['aria-pressed'], 'true');
+  assert.equal(s.language.value, 'Español');
+  assert.equal(s.values.get('sunshineNestLanguage'), 'es');
+  s.toggle.fire('click');
+  assert.equal(s.language.value, 'English');
+});
+test('restored Spanish automatically selects Spanish before any interaction', () => {
+  const s = loadSite({ initialLanguage: 'es' });
+  assert.equal(s.language.value, 'Español');
+});
+test('an explicitly selected preferred contact language is preserved', () => {
+  const s = loadSite({ initialLanguage: 'es' });
+  s.language.value = 'Either / Cualquiera';
+  s.language.fire('change');
+  s.toggle.fire('click');
+  assert.equal(s.language.value, 'Either / Cualquiera');
+});
+test('language toggle and date work even when persistent storage is unavailable', () => {
+  const s = loadSite({ blockedStorage: true });
+  s.toggle.fire('click');
+  assert.equal(s.doc.documentElement.lang, 'es');
+  assert.equal(s.language.value, 'Español');
+  assert.equal(s.preferredDate.min, '2026-12-28');
+});
+test('date minimum follows the visitor local calendar date, not UTC', () => {
+  assert.equal(loadSite().preferredDate.min, '2026-12-28');
+});
+test('anchor navigation remains native and reserves actual sticky header height', () => {
+  assert.doesNotMatch(source, /preventDefault\s*\(/);
+  assert.match(css, /scroll-padding-top:\s*calc\(var\(--sticky-header-height/);
+  for (const id of ['services', 'service-areas', 'faq', 'quote']) {
+    assert.match(home, new RegExp('<section\\b[^>]*id="' + id + '"[^>]*tabindex="-1"'));
+  }
+  const s = loadSite();
+  assert.equal(s.styles['--sticky-header-height'], '126px');
+  s.resizeHeader(158);
+  assert.equal(s.styles['--sticky-header-height'], '158px');
+});
+test('Netlify form endpoint, required fields and honeypot remain intact', () => {
+  assert.match(home, /<form[^>]+name="quote"[^>]+method="POST"[^>]+action="\/thank-you\.html"[^>]+data-netlify="true"[^>]+netlify-honeypot="bot-field"/);
+  assert.match(home, /name="form-name" value="quote"/);
+  assert.match(home, /name="bot-field"/);
+  assert.match(home, /name="name"[^>]+required/);
+  assert.match(home, /name="phone"[^>]+required/);
+  assert.match(home, /name="city"[^>]+required/);
+  assert.match(home, /name="service"[^>]+required/);
+});
