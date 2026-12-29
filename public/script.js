@@ -45,6 +45,8 @@ if (toggle) {
     const next = body.dataset.lang === 'es' ? 'en' : 'es';
     setLanguage(next);
   });
+  // Only hide the working HTML fallback once the JS control is ready.
+  document.documentElement.dataset.languageReady = 'true';
 }
 
 // Allow native fragment navigation (focus, URL and browser history) while

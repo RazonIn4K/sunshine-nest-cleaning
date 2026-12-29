@@ -130,7 +130,8 @@ img {
   text-underline-offset: 0.2em;
 }
 
-.lang-toggle {
+.lang-toggle,
+.language-fallback-link {
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--navy);
@@ -140,6 +141,38 @@ img {
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 20px rgba(22, 50, 79, 0.06);
+}
+
+/* Progressive enhancement: a regular Spanish anchor works until the script
+   has attached its language-switch handler, even if that script fails. */
+.lang-toggle {
+  display: none;
+}
+
+.language-fallback-link,
+html[data-language-ready="true"] .lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+html[data-language-ready="true"] .language-fallback-link,
+html[data-language-ready="true"] .language-fallback:not(:target) {
+  display: none;
+}
+
+.language-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+.language-fallback-actions .button {
+  flex-wrap: wrap;
+  column-gap: 0.25em;
+  text-align: center;
 }
 
 .button {
@@ -717,7 +750,8 @@ textarea {
     height: 36px;
   }
 
-  .lang-toggle {
+  .lang-toggle,
+  .language-fallback-link {
     font-size: 0.84rem;
   }
 
@@ -809,7 +843,8 @@ textarea {
   }
 
   .quote-form .button,
-  .service-actions .button {
+  .service-actions .button,
+  .language-fallback-actions .button {
     width: 100%;
   }
 
@@ -854,6 +889,7 @@ textarea {
 /* ── Accessibility: visible keyboard focus (WCAG 2.4.7) ───── */
 a:focus-visible,
 button:focus-visible,
+.language-fallback-link:focus-visible,
 .button:focus-visible,
 .lang-toggle:focus-visible,
 input:focus-visible,

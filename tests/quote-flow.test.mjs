@@ -29,7 +29,7 @@ function loadSite({ initialLanguage, blockedStorage = false } = {}) {
   const styles = {};
   const doc = {
     body,
-    documentElement: { lang: 'en', style: { setProperty(name, value) { styles[name] = value; } } },
+    documentElement: { lang: 'en', dataset: {}, style: { setProperty(name, value) { styles[name] = value; } } },
     querySelector(selector) { return selector === '[data-language-toggle]' ? toggle : selector === '.site-header' ? header : null; },
     querySelectorAll: () => [],
     getElementById(id) { return { language, 'preferred-date': preferredDate }[id] ?? null; },
@@ -124,4 +124,19 @@ test('Netlify form endpoint, required fields and honeypot remain intact', () => 
   assert.match(home, /name="phone"[^>]+required/);
   assert.match(home, /name="city"[^>]+required/);
   assert.match(home, /name="service"[^>]+required/);
+});
+
+
+test('static Spanish contact fallback remains usable before JavaScript is ready', () => {
+  assert.match(home, /<a class="language-fallback-link" href="#spanish-fallback" lang="es">Español<\/a>/);
+  const fallback = home.match(/<section id="spanish-fallback"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(fallback);
+  assert.match(fallback, /tabindex="-1" lang="es"/);
+  assert.match(fallback, /href="#quote"/);
+  assert.match(fallback, /href="tel:\+18159811787"/);
+  assert.match(fallback, /href="sms:\+18159811787"/);
+  assert.match(css, /\.lang-toggle\s*\{\s*display:\s*none;/);
+  assert.match(css, /html\[data-language-ready="true"\] \.language-fallback-link/);
+  assert.equal(loadSite().doc.documentElement.dataset.languageReady, 'true');
+  assert.equal(loadSite({ blockedStorage: true }).doc.documentElement.dataset.languageReady, 'true');
 });
