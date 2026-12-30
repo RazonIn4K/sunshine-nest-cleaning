@@ -10,22 +10,31 @@ if (preferredLanguage) {
   });
 }
 
-function setLanguage(lang) {
+function setLanguage(lang, { remember = true, syncPreference = true } = {}) {
   body.dataset.lang = lang;
   document.documentElement.lang = lang === 'es' ? 'es' : 'en';
-  try {
-    localStorage.setItem('sunshineNestLanguage', lang);
-  } catch {
-    // Storage may be disabled; language switching still works on this page.
+  if (remember) {
+    try {
+      localStorage.setItem('sunshineNestLanguage', lang);
+    } catch {
+      // Storage may be disabled; language switching still works on this page.
+    }
   }
   if (toggle) {
     toggle.setAttribute('aria-pressed', lang === 'es' ? 'true' : 'false');
-    toggle.setAttribute('aria-label', lang === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish');
+    toggle.setAttribute('aria-label', lang === 'es' ? 'English: cambiar a inglés' : 'Español: switch to Spanish');
     toggle.innerHTML = lang === 'es'
       ? '<span lang="en">English</span>'
       : '<span lang="es">Español</span>';
   }
-  if (preferredLanguage && !preferredLanguageChosen) {
+  // Keep visible text and accessible landmark names in the selected language.
+  for (const element of document.querySelectorAll('[data-label-en][data-label-es]')) {
+    element.setAttribute('aria-label', lang === 'es' ? element.dataset.labelEs : element.dataset.labelEn);
+  }
+  for (const option of document.querySelectorAll('option[data-text-en][data-text-es]')) {
+    option.textContent = lang === 'es' ? option.dataset.textEs : option.dataset.textEn;
+  }
+  if (syncPreference && preferredLanguage && !preferredLanguageChosen) {
     preferredLanguage.value = lang === 'es' ? 'Español' : 'English';
   }
 }
@@ -38,6 +47,9 @@ try {
 }
 if (savedLanguage === 'es' || savedLanguage === 'en') {
   setLanguage(savedLanguage);
+} else {
+  // Localize the default display without writing storage or overwriting restored input.
+  setLanguage('en', { remember: false, syncPreference: false });
 }
 
 if (toggle) {

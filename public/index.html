@@ -79,15 +79,15 @@
 
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="#top" aria-label="Sunshine Nest Cleaning home">
+      <a class="brand" href="#top" aria-label="Sunshine Nest Cleaning home" data-label-es="Inicio de Sunshine Nest Cleaning" data-label-en="Sunshine Nest Cleaning home">
         <img src="/favicon.svg" alt="" width="46" height="46">
         <span>Sunshine Nest Cleaning</span>
       </a>
 
-      <button class="lang-toggle" type="button" data-language-toggle aria-pressed="false" aria-label="Switch to Spanish"><span lang="es">Español</span></button>
+      <button class="lang-toggle" type="button" data-language-toggle aria-pressed="false" aria-label="Español: switch to Spanish"><span lang="es">Español</span></button>
       <a class="language-fallback-link" href="#spanish-fallback" lang="es">Español</a>
 
-      <nav class="nav-links" aria-label="Main navigation">
+      <nav class="nav-links" aria-label="Main navigation" data-label-es="Navegación principal" data-label-en="Main navigation">
         <a href="#services"><span class="en">Services</span><span class="es">Servicios</span></a>
         <a href="#service-areas"><span class="en">Service areas</span><span class="es">Áreas</span></a>
         <a href="#faq"><span class="en">FAQ</span><span class="es">Preguntas</span></a>
@@ -123,7 +123,7 @@
             <a class="button secondary" href="sms:+18159811787"><span class="en">Send a text</span><span class="es">Manda un texto</span></a>
           </div>
 
-          <ul class="trust-list" aria-label="Highlights">
+          <ul class="trust-list" aria-label="Highlights" data-label-es="Aspectos destacados" data-label-en="Highlights">
             <li><span class="en">Bilingual service</span><span class="es">Servicio bilingüe</span></li>
             <li><span class="en">Flexible scheduling</span><span class="es">Horario flexible</span></li>
             <li><span class="en">Detailed cleaning</span><span class="es">Limpieza detallada</span></li>
@@ -164,7 +164,7 @@
       </div>
     </section>
 
-    <section class="trust-bar" aria-label="Why families choose us">
+    <section class="trust-bar" aria-label="Why families choose us" data-label-es="Por qué nos eligen las familias" data-label-en="Why families choose us">
       <div class="container">
         <ul class="trust-bar-list">
           <li><span class="en">🏡 Local &amp; family-owned</span><span class="es">🏡 Local y familiar</span></li>
@@ -409,7 +409,7 @@
           <p class="es">Con base en DeKalb, IL y sirviendo DeKalb, Sycamore, Cortland, Malta, Kingston, Kirkland, Genoa y comunidades cercanas del condado de DeKalb.</p>
         </div>
 
-        <ul class="areas-list" aria-label="Cities we serve">
+        <ul class="areas-list" aria-label="Cities we serve" data-label-es="Ciudades donde ofrecemos servicio" data-label-en="Cities we serve">
           <li>DeKalb</li>
           <li>Sycamore</li>
           <li>Cortland</li>
@@ -534,16 +534,18 @@
             </h2>
             <p class="en">Share a few details and we’ll follow up as soon as possible.</p>
             <p class="es">Comparte unos detalles y nos comunicaremos contigo lo antes posible.</p>
+            <p class="required-note en">Fields marked * are required.</p>
+            <p class="required-note es">Los campos marcados con * son obligatorios.</p>
           </div>
 
           <div class="form-grid">
             <div class="field">
-              <label for="name"><span class="en">Name</span><span class="es">Nombre</span></label>
+              <label for="name"><span class="en">Name</span><span class="es">Nombre</span> <span aria-hidden="true">*</span></label>
               <input id="name" name="name" autocomplete="name" required>
             </div>
 
             <div class="field">
-              <label for="phone"><span class="en">Phone</span><span class="es">Teléfono</span></label>
+              <label for="phone"><span class="en">Phone</span><span class="es">Teléfono</span> <span aria-hidden="true">*</span></label>
               <input id="phone" name="phone" type="tel" autocomplete="tel" required>
             </div>
 
@@ -553,20 +555,20 @@
             </div>
 
             <div class="field">
-              <label for="city"><span class="en">City</span><span class="es">Ciudad</span></label>
+              <label for="city"><span class="en">City</span><span class="es">Ciudad</span> <span aria-hidden="true">*</span></label>
               <input id="city" name="city" autocomplete="address-level2" required>
             </div>
 
             <div class="field">
-              <label for="service"><span class="en">Type of cleaning</span><span class="es">Tipo de limpieza</span></label>
+              <label for="service"><span class="en">Type of cleaning</span><span class="es">Tipo de limpieza</span> <span aria-hidden="true">*</span></label>
               <select id="service" name="service" required>
-                <option value="">Select / Selecciona</option>
-                <option>Standard cleaning / Limpieza regular</option>
-                <option>Deep cleaning / Limpieza profunda</option>
-                <option>Move-in or move-out / Mudanza</option>
-                <option>Apartment cleaning / Apartamento</option>
-                <option>Small office / Oficina pequeña</option>
-                <option>Other / Otro</option>
+                <option value="" data-text-en="Select" data-text-es="Selecciona">Select / Selecciona</option>
+                <option value="Standard cleaning / Limpieza regular" data-text-en="Standard cleaning" data-text-es="Limpieza regular">Standard cleaning / Limpieza regular</option>
+                <option value="Deep cleaning / Limpieza profunda" data-text-en="Deep cleaning" data-text-es="Limpieza profunda">Deep cleaning / Limpieza profunda</option>
+                <option value="Move-in or move-out / Mudanza" data-text-en="Move-in or move-out" data-text-es="Mudanza">Move-in or move-out / Mudanza</option>
+                <option value="Apartment cleaning / Apartamento" data-text-en="Apartment cleaning" data-text-es="Apartamento">Apartment cleaning / Apartamento</option>
+                <option value="Small office / Oficina pequeña" data-text-en="Small office" data-text-es="Oficina pequeña">Small office / Oficina pequeña</option>
+                <option value="Other / Otro" data-text-en="Other" data-text-es="Otro">Other / Otro</option>
               </select>
             </div>
 
