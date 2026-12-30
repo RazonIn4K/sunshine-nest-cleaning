@@ -191,3 +191,36 @@ test('a tall header stops sticking on a short viewport and restores when there i
   assert.match(css, /html\[data-header-tall="true"\] \.site-header \{\s*position: relative;/);
   assert.match(css, /html:not\(\[data-language-ready="true"\]\) \.site-header \{\s*position: relative;/);
 });
+
+// Defense in depth: the deployed static pages need only their own resources,
+// the existing Google Fonts stylesheet/font origins, and a same-site form.
+test('restricts static page script, resource, framing and form destinations', () => {
+  const config = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+  const policy = config.match(/Content-Security-Policy = "([^"]+)"/)?.[1];
+  assert.ok(policy);
+  const directives = Object.fromEntries(policy.split(';').map(item => {
+    const [name, ...values] = item.trim().split(/\s+/);
+    return [name, values];
+  }));
+  for (const directive of ['default-src', 'base-uri', 'object-src', 'frame-ancestors', 'connect-src']) {
+    assert.deepEqual(directives[directive], ["'none'"]);
+  }
+  for (const directive of ['script-src', 'img-src', 'form-action']) {
+    assert.deepEqual(directives[directive], ["'self'"]);
+  }
+  assert.deepEqual(directives['style-src'], ["'self'", 'https://fonts.googleapis.com']);
+  assert.deepEqual(directives['font-src'], ['https://fonts.gstatic.com']);
+  assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval|\*/);
+  for (const page of [home, thanks, readFileSync(new URL('../public/404.html', import.meta.url), 'utf8')]) {
+    // Keep all executable scripts and stylesheet sources in the allowed set.
+    const scripts = [...page.matchAll(/<script\b([^>]*)>/gi)];
+    for (const [, attrs] of scripts) {
+      assert.match(attrs, /(?:src="\/script\.js"|type="application\/ld\+json")/);
+    }
+    assert.doesNotMatch(page, /\son[a-z]+\s*=|\sstyle\s*=|<style\b|javascript:/i);
+    for (const [tag] of page.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)) {
+      assert.match(tag, /href="(?:\/styles\.css|https:\/\/fonts\.googleapis\.com\/[^"]+)"/);
+    }
+  }
+  assert.match(home, /<form[^>]*method="POST"[^>]*action="\/thank-you\.html"/);
+});
