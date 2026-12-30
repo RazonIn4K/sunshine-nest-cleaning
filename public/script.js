@@ -66,14 +66,17 @@ if (toggle) {
 const header = document.querySelector('.site-header');
 if (header) {
   const updateHeaderOffset = () => {
-    document.documentElement.style.setProperty('--sticky-header-height', header.offsetHeight + 'px');
+    const root = document.documentElement;
+    root.style.setProperty('--sticky-header-height', header.offsetHeight + 'px');
+    // Keep a usable reading area when enlarged text or a short viewport makes
+    // the header unusually tall. The header stays in normal document flow then.
+    root.dataset.headerTall = String(header.offsetHeight > window.innerHeight * 0.4);
   };
   updateHeaderOffset();
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(updateHeaderOffset).observe(header);
-  } else {
-    window.addEventListener('resize', updateHeaderOffset);
   }
+  window.addEventListener('resize', updateHeaderOffset);
 }
 
 // The date picker uses a local calendar day, whereas toISOString() uses UTC.

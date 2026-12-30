@@ -20,7 +20,7 @@ function fakeElement(value = '') {
 
 // Exercise the actual site script against a minimal DOM. The timezone regression
 // uses a fixed late-evening Chicago date whose UTC calendar day is already tomorrow.
-function loadSite({ initialLanguage, blockedStorage = false, restoredContactLanguage = 'English' } = {}) {
+function loadSite({ initialLanguage, blockedStorage = false, restoredContactLanguage = 'English', viewportHeight = 844 } = {}) {
   const body = { dataset: { lang: 'en' } };
   const toggle = fakeElement();
   const language = fakeElement(restoredContactLanguage);
@@ -55,12 +55,15 @@ function loadSite({ initialLanguage, blockedStorage = false, restoredContactLang
     constructor(callback) { observerCallback = callback; }
     observe() {}
   }
+  const resizeCallbacks = new Map();
+  const window = { innerHeight: viewportHeight, addEventListener(event, callback) { resizeCallbacks.set(event, callback); } };
   runInNewContext(source, {
-    document: doc, window: { addEventListener() {} },
+    document: doc, window,
     localStorage: storage, Date: FixedDate, ResizeObserver: FakeResizeObserver,
   });
   return { body, doc, toggle, language, preferredDate, styles, values, header, landmark, serviceOption,
-    resizeHeader(height) { header.offsetHeight = height; observerCallback?.(); }
+    resizeHeader(height) { header.offsetHeight = height; observerCallback?.(); },
+    resizeViewport(height) { window.innerHeight = height; resizeCallbacks.get('resize')?.(); }
   };
 }
 
@@ -175,4 +178,16 @@ test('initial display without a saved language does not overwrite restored form 
   assert.equal(s.language.value, 'Español');
   assert.equal(s.values.has('sunshineNestLanguage'), false);
   assert.equal(s.landmark.attributes['aria-label'], 'Main navigation');
+});
+
+
+test('a tall header stops sticking on a short viewport and restores when there is room', () => {
+  const s = loadSite({ viewportHeight: 480 });
+  assert.equal(s.doc.documentElement.dataset.headerTall, 'false');
+  s.resizeHeader(320);
+  assert.equal(s.doc.documentElement.dataset.headerTall, 'true');
+  s.resizeViewport(844);
+  assert.equal(s.doc.documentElement.dataset.headerTall, 'false');
+  assert.match(css, /html\[data-header-tall="true"\] \.site-header \{\s*position: relative;/);
+  assert.match(css, /html:not\(\[data-language-ready="true"\]\) \.site-header \{\s*position: relative;/);
 });

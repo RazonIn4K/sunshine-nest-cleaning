@@ -94,6 +94,11 @@ img {
   letter-spacing: -0.02em;
 }
 
+.brand span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .brand img {
   flex-shrink: 0;
   filter: drop-shadow(0 8px 14px rgba(22, 50, 79, 0.12));
@@ -424,6 +429,14 @@ html[data-language-ready="true"] .language-fallback:not(:target) {
   color: var(--muted);
 }
 
+/* Keep long words readable when visitors enlarge text without widening the page. */
+.section h2,
+.card h3,
+.checklist,
+.field label {
+  overflow-wrap: anywhere;
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -586,6 +599,7 @@ html[data-language-ready="true"] .language-fallback:not(:target) {
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 0.45rem;
 }
@@ -604,6 +618,8 @@ input,
 select,
 textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.9rem 1rem;
@@ -739,7 +755,15 @@ textarea {
     font-size: 0.82rem;
   }
 
+  /* Let the brand and language control take separate rows when enlarged
+     text needs the room, without pinching the brand into letter-wide lines. */
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   .brand {
+    flex: 1 1 min(100%, 12rem);
     font-size: 0.92rem;
     line-height: 1.25;
     gap: 0.45rem;
@@ -753,6 +777,11 @@ textarea {
   .lang-toggle,
   .language-fallback-link {
     font-size: 0.84rem;
+  }
+
+  .nav-links {
+    flex: 1 0 100%;
+    min-width: 0;
   }
 
   .nav-links a {
@@ -852,6 +881,14 @@ textarea {
   .quote-form {
     min-width: 0;
     padding: 1.15rem;
+    /* Retain more usable room for the native date segments at larger text sizes. */
+    padding-inline: min(1.15rem, 5vw);
+  }
+
+  .quote-form input,
+  .quote-form select,
+  .quote-form textarea {
+    padding-inline: min(1rem, 3vw);
   }
 
   .footer-links a {
@@ -1055,4 +1092,22 @@ summary:focus-visible {
   .button:hover {
     transform: none;
   }
+}
+
+
+/* A tall header should not cover the form on short or text-enlarged screens. */
+html[data-header-tall="true"] {
+  scroll-padding-top: 1rem;
+}
+html[data-header-tall="true"] .site-header {
+  position: relative;
+}
+
+/* Without script there is no measured header offset; keep fragment jumps
+   usable even if the static navigation occupies several rows. */
+html:not([data-language-ready="true"]) {
+  scroll-padding-top: 1rem;
+}
+html:not([data-language-ready="true"]) .site-header {
+  position: relative;
 }
