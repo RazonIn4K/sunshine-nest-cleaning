@@ -20,18 +20,20 @@ function fakeElement(value = '') {
 
 // Exercise the actual site script against a minimal DOM. The timezone regression
 // uses a fixed late-evening Chicago date whose UTC calendar day is already tomorrow.
-function loadSite({ initialLanguage, blockedStorage = false } = {}) {
+function loadSite({ initialLanguage, blockedStorage = false, restoredContactLanguage = 'English' } = {}) {
   const body = { dataset: { lang: 'en' } };
   const toggle = fakeElement();
-  const language = fakeElement('English');
+  const language = fakeElement(restoredContactLanguage);
   const preferredDate = fakeElement();
+  const landmark = { ...fakeElement(), dataset: { labelEn: 'Main navigation', labelEs: 'Navegación principal' } };
+  const serviceOption = { ...fakeElement('Deep cleaning / Limpieza profunda'), dataset: { textEn: 'Deep cleaning', textEs: 'Limpieza profunda' } };
   const header = { offsetHeight: 126 };
   const styles = {};
   const doc = {
     body,
     documentElement: { lang: 'en', dataset: {}, style: { setProperty(name, value) { styles[name] = value; } } },
     querySelector(selector) { return selector === '[data-language-toggle]' ? toggle : selector === '.site-header' ? header : null; },
-    querySelectorAll: () => [],
+    querySelectorAll(selector) { return selector.startsWith('option') ? [serviceOption] : [landmark]; },
     getElementById(id) { return { language, 'preferred-date': preferredDate }[id] ?? null; },
   };
   const values = new Map();
@@ -57,7 +59,7 @@ function loadSite({ initialLanguage, blockedStorage = false } = {}) {
     document: doc, window: { addEventListener() {} },
     localStorage: storage, Date: FixedDate, ResizeObserver: FakeResizeObserver,
   });
-  return { body, doc, toggle, language, preferredDate, styles, values, header,
+  return { body, doc, toggle, language, preferredDate, styles, values, header, landmark, serviceOption,
     resizeHeader(height) { header.offsetHeight = height; observerCallback?.(); }
   };
 }
@@ -139,4 +141,38 @@ test('static Spanish contact fallback remains usable before JavaScript is ready'
   assert.match(css, /html\[data-language-ready="true"\] \.language-fallback-link/);
   assert.equal(loadSite().doc.documentElement.dataset.languageReady, 'true');
   assert.equal(loadSite({ blockedStorage: true }).doc.documentElement.dataset.languageReady, 'true');
+});
+
+
+test('translated names and options follow language, while submitted option values stay fixed', () => {
+  const s = loadSite();
+  assert.equal(s.landmark.attributes['aria-label'], 'Main navigation');
+  assert.equal(s.serviceOption.textContent, 'Deep cleaning');
+  assert.match(s.toggle.attributes['aria-label'], /^Español:/);
+  s.toggle.fire('click');
+  assert.equal(s.landmark.attributes['aria-label'], 'Navegación principal');
+  assert.equal(s.serviceOption.textContent, 'Limpieza profunda');
+  assert.equal(s.serviceOption.value, 'Deep cleaning / Limpieza profunda');
+  assert.match(s.toggle.attributes['aria-label'], /^English:/);
+  assert.equal(loadSite({ initialLanguage: 'es' }).serviceOption.textContent, 'Limpieza profunda');
+  s.toggle.fire('click');
+  assert.equal(s.serviceOption.textContent, 'Deep cleaning');
+});
+
+test('required fields have visible bilingual markers and no-script options keep both languages', () => {
+  assert.match(home, /Fields marked \* are required/);
+  assert.match(home, /marcados con \* son obligatorios/);
+  for (const id of ['name', 'phone', 'city', 'service']) {
+    const label = home.match(new RegExp('<label for="' + id + '">[^\n]+?</label>'))?.[0];
+    assert.match(label ?? '', /<span aria-hidden="true">\*<\/span>/);
+  }
+  assert.match(home, /<option value="Deep cleaning \/ Limpieza profunda" data-text-en="Deep cleaning" data-text-es="Limpieza profunda">Deep cleaning \/ Limpieza profunda<\/option>/);
+});
+
+
+test('initial display without a saved language does not overwrite restored form input or write storage', () => {
+  const s = loadSite({ restoredContactLanguage: 'Español' });
+  assert.equal(s.language.value, 'Español');
+  assert.equal(s.values.has('sunshineNestLanguage'), false);
+  assert.equal(s.landmark.attributes['aria-label'], 'Main navigation');
 });
