@@ -31,7 +31,8 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "HouseCleaningService",
+    "@type": "LocalBusiness",
+    "@id": "https://sunshinenestcleaning.com/#business",
     "name": "Sunshine Nest Cleaning",
     "url": "https://sunshinenestcleaning.com/",
     "logo": "https://sunshinenestcleaning.com/favicon.svg",
@@ -60,10 +61,42 @@
       "@type": "OfferCatalog",
       "name": "Cleaning services",
       "itemListElement": [
-        { "@type": "OfferCatalog", "name": "Standard / recurring cleaning" },
-        { "@type": "OfferCatalog", "name": "Deep cleaning" },
-        { "@type": "OfferCatalog", "name": "Move-in / move-out cleaning" },
-        { "@type": "OfferCatalog", "name": "Apartment & small office cleaning" }
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Standard / recurring cleaning",
+            "serviceType": "Standard / recurring cleaning",
+            "provider": { "@id": "https://sunshinenestcleaning.com/#business" }
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Deep cleaning",
+            "serviceType": "Deep cleaning",
+            "provider": { "@id": "https://sunshinenestcleaning.com/#business" }
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Move-in / move-out cleaning",
+            "serviceType": "Move-in / move-out cleaning",
+            "provider": { "@id": "https://sunshinenestcleaning.com/#business" }
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Apartment & small office cleaning",
+            "serviceType": "Apartment & small office cleaning",
+            "provider": { "@id": "https://sunshinenestcleaning.com/#business" }
+          }
+        }
       ]
     }
   }
